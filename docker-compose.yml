@@ -1,0 +1,64 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_PORT}:8001"
+    environment:
+      - QDRANT_HOST=${QDRANT_HOST}
+      - QDRANT_PORT=${QDRANT_PORT}
+      - NATS_URL=${NATS_URL}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL}
+      - CRUD_API_URL=${CRUD_API_URL}
+      - CASSANDRA_HOST=cassandra
+    depends_on:
+      - qdrant
+      - nats
+      - cassandra
+    volumes:
+      - ./app:/app/app
+      - ./.env:/app/.env
+    networks:
+      - gony-network
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "${QDRANT_PORT}:${QDRANT_PORT}"
+      - "${QDRANT_GRPC_PORT}:${QDRANT_GRPC_PORT}"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - gony-network
+
+  nats:
+    image: nats:latest
+    ports:
+      - "${NATS_PORT}:${NATS_PORT}"
+      - "${NATS_HTTP_PORT}:${NATS_HTTP_PORT}"
+    networks:
+      - gony-network
+
+  cassandra:
+    image: cassandra:latest
+    ports:
+      - "9042:9042"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    networks:
+      - gony-network
+    healthcheck:
+      test: [ "CMD-SHELL", "[ $$(nodetool statusgossip) = running ]" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+networks:
+  gony-network:
+    driver: bridge
+
+volumes:
+  qdrant_storage:
+  cassandra_data:
