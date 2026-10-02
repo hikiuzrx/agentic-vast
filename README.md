@@ -1,3 +1,4 @@
+
 # Gony Agentic Service
 
 The **Gony Agentic Service** is an intelligent, multi-agent system designed to act as a virtual colleague within the Gony workspace. It leverages **Agentic RAG (Retrieval-Augmented Generation)**, **SQL/CRUD capabilities**, and **autonomous log analysis** to assist users, automate workflows, and monitor system health.
